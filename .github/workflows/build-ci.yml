@@ -149,6 +149,27 @@ jobs:
         run: |
           pylint --disable=all --enable=E,F --disable=E1121 --score=false cxone_sarif
 
+  check-format:
+    name: Code format enforcement
+    runs-on: cx-public-ubuntu-x64
+    steps:
+      - name: Fetch Code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+
+      - name: Upgrade pip
+        run: |
+          pip install --upgrade pip
+
+      - name: Check formatting
+        run: |
+          pip install black==26.5.1
+          black --target-version py312 --check .
 
   call-build-wheel:
     uses: ./.github/workflows/build-wheel.yml
