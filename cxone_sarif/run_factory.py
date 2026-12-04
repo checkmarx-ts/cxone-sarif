@@ -1,3 +1,4 @@
+import logging
 from typing import Dict, List, Any
 from sarif_om import MultiformatMessageString
 from cxone_api import CxOneClient
@@ -14,6 +15,10 @@ class RunFactory:
   A static GUID for the tool producing the Run entry in the Sarif log.
   """
 
+    @classmethod
+    def _log(clazz):
+        return logging.getLogger(clazz.__name__)
+
     @staticmethod
     def get_tool_guid() -> str:
         raise NotImplementedError("get_tool_guid")
@@ -26,11 +31,8 @@ class RunFactory:
     def get_value_safe(key: str, json: Dict) -> Any:
         if json is None:
             return None
-
-        if key in json.keys():
-            return json[key]
         else:
-            return None
+            return json.get(key)
 
     @staticmethod
     def get_value_safe_with_default(key: str, json: Dict, default: Any) -> Any:
@@ -54,9 +56,9 @@ class RunFactory:
         return out[0].lower() + out[1:]
 
     @staticmethod
-    def make_pascal_case_identifier(s: str) -> str:
+    def make_pascal_case_identifier(s: str, split_str: str = " ") -> str:
         return "".join(
-            [x.capitalize() for x in RunFactory.__prep_identifier(s).split(" ")]
+            [x.capitalize() for x in RunFactory.__prep_identifier(s).split(split_str)]
         )
 
     @staticmethod
