@@ -149,7 +149,9 @@ class ContainersRun(RunFactory):
                     ),
                     properties={
                         "severity": ContainersRun.get_value_safe("severity", result),
-                        "alternateId" : ContainersRun.get_value_safe("alternateId", result),
+                        "alternateId": ContainersRun.get_value_safe(
+                            "alternateId", result
+                        ),
                         "packageId": package_id,
                         "packageSpec": package_spec,
                         "imageSpec": image_spec,

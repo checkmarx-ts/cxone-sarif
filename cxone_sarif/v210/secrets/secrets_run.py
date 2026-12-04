@@ -30,10 +30,8 @@ class SecretsRun(RunFactory):
         scan_id: str,
     ) -> str:
         return (
-            display_endpoint.rstrip("/")
-            + f"/supply-chain/{project_id}/{scan_id}/2ms"
+            display_endpoint.rstrip("/") + f"/supply-chain/{project_id}/{scan_id}/2ms"
         )
-    
 
     @staticmethod
     async def factory(
@@ -56,28 +54,39 @@ class SecretsRun(RunFactory):
         ):
             vuln_data = result.get("data", {})
             vuln_id = vuln_data.get("ruleId")
-            pascal_vuln_name = SecretsRun.make_pascal_case_identifier(vuln_data.get("ruleName"), "-")
+            pascal_vuln_name = SecretsRun.make_pascal_case_identifier(
+                vuln_data.get("ruleName"), "-"
+            )
 
             if vuln_id is None:
-                SecretsRun._log().warning("data.ruleId was not provided, skipping result")
-                errors.append(ReportingDescriptor(
-                    id=vuln_id,
-                    name=pascal_vuln_name,
-                    short_description=MultiformatMessageString(text=f"Missing rule identifier for result {result.get('id')}"),
-                    full_description=MultiformatMessageString(text=f"A rule identifier was not found for result {result.get('id')}: [{result.get('description'), 'unknown'}] " + 
-                                                              "The result was not reported."),
-                ))
+                SecretsRun._log().warning(
+                    "data.ruleId was not provided, skipping result"
+                )
+                errors.append(
+                    ReportingDescriptor(
+                        id=vuln_id,
+                        name=pascal_vuln_name,
+                        short_description=MultiformatMessageString(
+                            text=f"Missing rule identifier for result {result.get('id')}"
+                        ),
+                        full_description=MultiformatMessageString(
+                            text=f"A rule identifier was not found for result {result.get('id')}: [{result.get('description'), 'unknown'}] "
+                            + "The result was not reported."
+                        ),
+                    )
+                )
                 continue
             elif vuln_id not in rules.keys():
                 vuln_data.get("ruleName")
-                
+
                 vuln_data.get("remediationAdditional")
                 rules[vuln_id] = ReportingDescriptor(
                     id=vuln_id,
                     name=pascal_vuln_name,
-                    full_description=MultiformatMessageString(text=vuln_data.get("ruleDescription")),
+                    full_description=MultiformatMessageString(
+                        text=vuln_data.get("ruleDescription")
+                    ),
                 )
-
 
             viewer_uri = SecretsRun.__make_viewer_uri(
                 client.display_endpoint,
@@ -96,7 +105,9 @@ class SecretsRun(RunFactory):
                         Location(
                             physical_location=PhysicalLocation(
                                 artifact_location=ArtifactLocation(
-                                    uri=normalize_file_uri(vuln_data.get("fileName", ""))
+                                    uri=normalize_file_uri(
+                                        vuln_data.get("fileName", "")
+                                    )
                                 ),
                                 region=Region(start_line=vuln_data.get("line", 1)),
                             )
@@ -112,18 +123,16 @@ class SecretsRun(RunFactory):
                     ),
                     properties={
                         "severity": result.get("severity"),
-                        "id" : result.get("id"),
-                        "alternateId" : result.get("alternateId"),
-                        "similarityId" : result.get("similarityId"),
+                        "id": result.get("id"),
+                        "alternateId": result.get("alternateId"),
+                        "similarityId": result.get("similarityId"),
                         "state": result.get("state"),
                         "status": result.get("status"),
                         "firstFoundAt": result.get("firstFoundAt"),
-                        "firstScanId" : result.get("firstScanId")
+                        "firstScanId": result.get("firstScanId"),
                     },
                 )
             )
-
-
 
         driver = ToolComponent(
             name="CheckmarxOne-Secrets Scan",

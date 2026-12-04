@@ -26,7 +26,6 @@ class QueryCache:
 
                     for empty_id in query_ids:
                         self.__cache[empty_id] = None
-                      
 
     async def add(self, client: CxOneClient, query_ids: Iterable[int]) -> None:
         await self.__populate(client, query_ids)
