@@ -12,7 +12,7 @@ dependencies = [
     "jschema-to-python>=1.2.3",
     "dataclasses-json>=0.6.7",
     "aiofiles>=25.1.0",
-    "cxone-async-api==1.1.9"
+    "cxone-async-api==1.1.10"
 ]
 
 [project.urls]
