@@ -20,7 +20,13 @@ class QueryCache:
                 )
                 if response_json is not None:
                     for description in response_json:
-                        self.__cache[int(description["queryId"])] = description
+                        this_qid = int(description["queryId"])
+                        self.__cache[this_qid] = description
+                        query_ids.remove(this_qid)
+
+                    for empty_id in query_ids:
+                        self.__cache[empty_id] = None
+                      
 
     async def add(self, client: CxOneClient, query_ids: Iterable[int]) -> None:
         await self.__populate(client, query_ids)
