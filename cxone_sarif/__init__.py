@@ -247,7 +247,7 @@ async def get_sarif_v210_log_for_scan(
         return SerializableSarifLog(
             runs=[x for x in results if isinstance(x, Run)],
             version="2.1.0",
-            schema_uri="https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/schemas/sarif-external-property-file-schema-2.1.0.json",
+            schema_uri="https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
             properties={
                 "platform": PLATFORM_NAME,
                 "reportCompiler": f"{__agent__}/{__version__}",
