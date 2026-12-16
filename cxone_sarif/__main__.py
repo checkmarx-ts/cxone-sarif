@@ -214,7 +214,7 @@ async def execute_on_scanid(
                     await fp.flush()
 
             return 0
-        except BaseException as ex:
+        except Exception as ex:
             log.exception(ex)
             print(scan_id, file=sys.stderr)
             return 100

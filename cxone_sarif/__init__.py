@@ -22,7 +22,6 @@ from .v210 import (
 from .__agent__ import __agent__
 from .__version__ import __version__
 
-
 class SerializableSarifLog(SarifLog):
 
     def asjson(self):
@@ -126,7 +125,9 @@ async def get_sarif_v210_log_for_scan(
 
         status = scan_details.get("status")
         if status not in ["Completed", "Partial"]:
-            _log.warning(f"{scan_id} status is {status}, skipping.")
+            text = f"{scan_id} status is {status}, skipping."
+            _log.warning(text)
+            raise Exception(text)
 
         project_id = scan_details["projectId"]
         project_details = json_on_ok(await retrieve_project_info(client, project_id))
