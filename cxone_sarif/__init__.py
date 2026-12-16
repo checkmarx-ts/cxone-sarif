@@ -50,7 +50,7 @@ async def get_sarif_v210_log_for_scan(
     throw_on_run_failure=False,
     clone_url: str = None,
     branch: str = None,
-) -> SerializableSarifLog:
+) -> SerializableSarifLog | None:
     """Generate a SARIF v2.1.0 log from CheckmarxOne scan results.
 
     :param client: A CxOneClient class instance from the cxone-async-api.
@@ -123,6 +123,9 @@ async def get_sarif_v210_log_for_scan(
 
         # Scan details
         scan_details = json_on_ok(await retrieve_scan_details(client, scan_id))
+
+        if scan_details.get("status") not in ["Completed", "Partial"]:
+            _log.warning(f"{scan_id} status is {scan_details.get("status")}, skipping.")
 
         project_id = scan_details["projectId"]
         project_details = json_on_ok(await retrieve_project_info(client, project_id))

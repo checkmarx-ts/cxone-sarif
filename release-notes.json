@@ -4,6 +4,7 @@
     "Fixed a bug where only the first 100 container security scan results were exported.",
     "Fixed a performance issue that occurred with SAST results that lack description text.",
     "Schema URL updated to point to the correct SARIF 2.1.0 schema URL.",
+    "Logs are not created for scans that are not in \"Completed\" or \"Partial\" status.",
     "Dependency updates."
   ],
   "1.1.5": [
