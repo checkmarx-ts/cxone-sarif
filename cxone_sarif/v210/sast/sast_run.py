@@ -23,7 +23,7 @@ from cxone_api.low.sast_results import retrieve_sast_scan_results
 from cxone_api.low.api import retrieve_apisec_security_risks, retrieve_risk_details
 from cxone_sarif.sast_query_cache import QueryCache
 from cxone_sarif.run_factory import RunFactory
-from cxone_sarif.utils import normalize_file_uri, SeverityTranslator
+from cxone_sarif.utils import normalize_file_uri
 from jsonpath_ng import parse
 import uuid, requests, hashlib, urllib
 from pathlib import Path
