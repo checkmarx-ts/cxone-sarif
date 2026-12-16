@@ -209,9 +209,9 @@ async def execute_on_scanid(
             sarif_log = await get_sarif_v210_log_for_scan(client, opts, scan_id, True)
 
             if sarif_log is not None:
-              async with aiofiles.open(Path(outdir) / f"{scan_id}.sarif", "wt") as fp:
-                  await fp.write(sarif_log.asjson())
-                  await fp.flush()
+                async with aiofiles.open(Path(outdir) / f"{scan_id}.sarif", "wt") as fp:
+                    await fp.write(sarif_log.asjson())
+                    await fp.flush()
 
             return 0
         except BaseException as ex:
