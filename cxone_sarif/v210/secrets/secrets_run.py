@@ -1,6 +1,7 @@
 from cxone_sarif.utils import AllResultsCache, CachedResultType, normalize_file_uri
 from cxone_sarif.run_factory import RunFactory
 from cxone_api import CxOneClient
+from cxone_sarif.utils import SeverityTranslator
 from sarif_om import (
     Run,
     ReportingDescriptor,
@@ -52,10 +53,13 @@ class SecretsRun(RunFactory):
         async for result in await all_results_cache.results_by_type(
             CachedResultType.SECRETS
         ):
+            if result.get("state", "") == "NOT_EXPLOITABLE":
+                continue
+
             vuln_data = result.get("data", {})
             vuln_id = vuln_data.get("ruleId")
             pascal_vuln_name = SecretsRun.make_pascal_case_identifier(
-                vuln_data.get("ruleName"), "-"
+                vuln_data.get("ruleName")
             )
 
             if vuln_id is None:
@@ -86,6 +90,11 @@ class SecretsRun(RunFactory):
                     full_description=MultiformatMessageString(
                         text=vuln_data.get("ruleDescription")
                     ),
+                    properties={
+                        "security-severity": SeverityTranslator.translate_severity_to_level(
+                            result.get("severity")
+                        )
+                    },
                 )
 
             viewer_uri = SecretsRun.__make_viewer_uri(
@@ -117,6 +126,7 @@ class SecretsRun(RunFactory):
                     partial_fingerprints={
                         "vulnId": vuln_id,
                         "snippet": vuln_data.get("snippet"),
+                        "location": normalize_file_uri(vuln_data.get("fileName", "")),
                     },
                     level=RunFactory.translate_severity_to_level(
                         result.get("severity")

@@ -1,9 +1,10 @@
 {
   "1.2.0" : [
-    "Results for secrets scanning now included in generated logs as \"CheckmarxOne-Secrets\" tool",
-    "Fixed a bug where only the first 100 container security scan results were exported",
+    "Results for secrets scanning now included in generated logs as \"CheckmarxOne-Secrets Scan\" tool.",
+    "Fixed a bug where only the first 100 container security scan results were exported.",
     "Fixed a performance issue that occurred with SAST results that lack description text.",
-    "Dependency updates"
+    "Schema URL updated to point to the correct SARIF 2.1.0 schema URL.",
+    "Dependency updates."
   ],
   "1.1.5": [
     "Maintenance: dependency bumps and specification updates"
