@@ -56,9 +56,9 @@ class RunFactory:
         return out[0].lower() + out[1:]
 
     @staticmethod
-    def make_pascal_case_identifier(s: str, split_str: str = " ") -> str:
+    def make_pascal_case_identifier(s: str) -> str:
         return "".join(
-            [x.capitalize() for x in RunFactory.__prep_identifier(s).split(split_str)]
+            [x.capitalize() for x in RunFactory.__prep_identifier(s).split(" ")]
         )
 
     @staticmethod
