@@ -22,6 +22,7 @@ from .v210 import (
 from .__agent__ import __agent__
 from .__version__ import __version__
 
+
 class SerializableSarifLog(SarifLog):
 
     def asjson(self):
