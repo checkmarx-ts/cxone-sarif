@@ -124,8 +124,9 @@ async def get_sarif_v210_log_for_scan(
         # Scan details
         scan_details = json_on_ok(await retrieve_scan_details(client, scan_id))
 
-        if scan_details.get("status") not in ["Completed", "Partial"]:
-            _log.warning(f"{scan_id} status is {scan_details.get("status")}, skipping.")
+        status = scan_details.get("status")
+        if status not in ["Completed", "Partial"]:
+            _log.warning(f"{scan_id} status is {status}, skipping.")
 
         project_id = scan_details["projectId"]
         project_details = json_on_ok(await retrieve_project_info(client, project_id))
