@@ -242,12 +242,12 @@ async def get_sarif_v210_log_for_scan(
 
             counter = 1
             for nr in non_runs:
-                _log.debug("----- BEGIN: ERROR {counter} -----")
+                _log.debug(f"----- BEGIN: ERROR {counter} -----")
                 if isinstance(nr, Exception):
                     _log.exception(nr)
                 else:
                     _log.debug(nr)
-                _log.debug("----- END: ERROR {counter} -----")
+                _log.debug(f"----- END: ERROR {counter} -----")
                 counter += 1
 
         return SerializableSarifLog(
