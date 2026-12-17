@@ -90,7 +90,7 @@ class SecretsRun(RunFactory):
                     id=vuln_id,
                     name=pascal_vuln_name,
                     full_description=MultiformatMessageString(
-                        text=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} See: {viewer_uri}".lstrip(),
+                        text=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')}".lstrip(),
                         markdown=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} [View in CheckmarxOne]({viewer_uri})".lstrip(),
                     ),
                     properties={
