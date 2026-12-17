@@ -90,9 +90,14 @@ class SecretsRun(RunFactory):
                     id=vuln_id,
                     name=pascal_vuln_name,
                     full_description=MultiformatMessageString(
+                        text=vuln_data.get("ruleDescription"),
+                        markdown=vuln_data.get("ruleDescription"),
+                    ),
+                    help=MultiformatMessageString(
                         text=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')}".lstrip(),
                         markdown=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} [View in CheckmarxOne]({viewer_uri})".lstrip(),
                     ),
+                    help_uri=viewer_uri,
                     properties={
                         "security-severity": SeverityTranslator.translate_severity_to_level(
                             result.get("severity")
