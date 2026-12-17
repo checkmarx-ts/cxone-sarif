@@ -1,3 +1,4 @@
+import hashlib
 from cxone_sarif.utils import AllResultsCache, CachedResultType, normalize_file_uri
 from cxone_sarif.run_factory import RunFactory
 from cxone_api import CxOneClient
@@ -23,6 +24,17 @@ class SecretsRun(RunFactory):
     @staticmethod
     def get_tool_guid() -> str:
         return "5c6031ce-338d-40a1-90b7-b27a342b55d9"
+
+    @staticmethod
+    def make_vuln_id(rule_id: str, file_name: str, snippet: str) -> str:
+        """Returns a lowercase hex encoded SHA-256 hash of the rule ID, file name and snippet."""
+        digest = hashlib.sha256()
+        for value in (rule_id, file_name, snippet):
+            # Length-prefix each value so differing field boundaries cannot collide.
+            encoded = (value or "").encode("utf-8")
+            digest.update(len(encoded).to_bytes(8, "big"))
+            digest.update(encoded)
+        return digest.hexdigest()
 
     @staticmethod
     def __make_viewer_uri(
@@ -56,39 +68,30 @@ class SecretsRun(RunFactory):
             if result.get("state", "") == "NOT_EXPLOITABLE":
                 continue
 
+            viewer_uri = SecretsRun.__make_viewer_uri(
+                client.display_endpoint,
+                project_id,
+                scan_id,
+            )
+
             vuln_data = result.get("data", {})
-            vuln_id = vuln_data.get("ruleId")
+
+            vuln_id = SecretsRun.make_vuln_id(
+                vuln_data.get("ruleId"),
+                vuln_data.get("fileName"),
+                vuln_data.get("snippet"),
+            )
             pascal_vuln_name = SecretsRun.make_pascal_case_identifier(
                 vuln_data.get("ruleName")
             )
 
-            if vuln_id is None:
-                SecretsRun._log().warning(
-                    "data.ruleId was not provided, skipping result"
-                )
-                errors.append(
-                    ReportingDescriptor(
-                        id=vuln_id,
-                        name=pascal_vuln_name,
-                        short_description=MultiformatMessageString(
-                            text=f"Missing rule identifier for result {result.get('id')}"
-                        ),
-                        full_description=MultiformatMessageString(
-                            text=f"A rule identifier was not found for result {result.get('id')}: [{result.get('description'), 'unknown'}] "
-                            + "The result was not reported."
-                        ),
-                    )
-                )
-                continue
-            elif vuln_id not in rules.keys():
-                vuln_data.get("ruleName")
-
-                vuln_data.get("remediationAdditional")
+            if vuln_id not in rules.keys():
                 rules[vuln_id] = ReportingDescriptor(
                     id=vuln_id,
                     name=pascal_vuln_name,
                     full_description=MultiformatMessageString(
-                        text=vuln_data.get("ruleDescription")
+                        text=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} See: {viewer_uri}".lstrip(),
+                        markdown=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} [View in CheckmarxOne]({viewer_uri})".lstrip(),
                     ),
                     properties={
                         "security-severity": SeverityTranslator.translate_severity_to_level(
@@ -97,17 +100,11 @@ class SecretsRun(RunFactory):
                     },
                 )
 
-            viewer_uri = SecretsRun.__make_viewer_uri(
-                client.display_endpoint,
-                project_id,
-                scan_id,
-            )
-
             results.append(
                 Result(
                     message=Message(
-                        text=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} See: {viewer_uri}".lstrip(),
-                        markdown=f"{vuln_data.get('remediation', '')} {vuln_data.get('remediationAdditional', '')} [View in CheckmarxOne]({viewer_uri})".lstrip(),
+                        text=vuln_data.get("ruleDescription"),
+                        markdown=vuln_data.get("ruleDescription"),
                     ),
                     rule_id=vuln_id,
                     locations=[
