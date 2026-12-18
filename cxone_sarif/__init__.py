@@ -8,10 +8,17 @@ from cxone_api.low.projects import retrieve_project_info
 from cxone_api.util import json_on_ok
 from cxone_api.low.scans import retrieve_scan_details
 from sarif_om import SarifLog, Run, VersionControlDetails
-from jsonpath_ng import parse
+from jsonpath_ng.ext import parse
 from jschema_to_python.to_json import to_json
 from cxone_sarif.opts import ReportOpts
-from .v210 import get_sast_run, get_sca_run, get_iac_run, get_containers_run
+from cxone_sarif.utils import AllResultsCache
+from .v210 import (
+    get_sast_run,
+    get_sca_run,
+    get_iac_run,
+    get_containers_run,
+    get_secrets_run,
+)
 from .__agent__ import __agent__
 from .__version__ import __version__
 
@@ -43,7 +50,7 @@ async def get_sarif_v210_log_for_scan(
     throw_on_run_failure=False,
     clone_url: str = None,
     branch: str = None,
-) -> SerializableSarifLog:
+) -> SerializableSarifLog | None:
     """Generate a SARIF v2.1.0 log from CheckmarxOne scan results.
 
     :param client: A CxOneClient class instance from the cxone-async-api.
@@ -98,11 +105,14 @@ async def get_sarif_v210_log_for_scan(
 
     _log = logging.getLogger(f"get_sarif_v210_log_for_scan:{scan_id}")
 
-    __info_uri = (
-        "https://checkmarx.com/resource/documents/en/34965-67042-checkmarx-one.html"
-    )
+    __info_uri = "https://docs.checkmarx.com/"
     __org = "Checkmarx"
     __details_engines = parse("$.engines")
+    __2ms_results_indicator = parse(
+        "$.metadata.configs[?(@.type == 'microengines')].value['2ms']"
+    )
+
+    all_results_cache = AllResultsCache(client, scan_id)
 
     try:
 
@@ -114,6 +124,12 @@ async def get_sarif_v210_log_for_scan(
         # Scan details
         scan_details = json_on_ok(await retrieve_scan_details(client, scan_id))
 
+        status = scan_details.get("status")
+        if status not in ["Completed", "Partial"]:
+            text = f"{scan_id} status is {status}, skipping."
+            _log.warning(text)
+            raise Exception(text)
+
         project_id = scan_details["projectId"]
         project_details = json_on_ok(await retrieve_project_info(client, project_id))
 
@@ -123,68 +139,82 @@ async def get_sarif_v210_log_for_scan(
         futures = []
         if not opts.SastOpts.SkipSast and "sast" in engines:
             futures.append(
-                asyncio.get_running_loop().create_task(
-                    get_sast_run(
-                        client,
-                        opts.SastOpts,
-                        project_id,
-                        scan_id,
-                        PLATFORM_NAME,
-                        versions,
-                        __org,
-                        __info_uri,
-                    )
+                get_sast_run(
+                    client,
+                    opts.SastOpts,
+                    project_id,
+                    scan_id,
+                    PLATFORM_NAME,
+                    versions,
+                    __org,
+                    __info_uri,
                 )
             )
 
         if not opts.SkipSca and "sca" in engines:
             futures.append(
-                asyncio.get_running_loop().create_task(
-                    get_sca_run(
-                        client,
-                        project_id,
-                        scan_id,
-                        PLATFORM_NAME,
-                        versions,
-                        __org,
-                        __info_uri,
-                    )
+                get_sca_run(
+                    client,
+                    project_id,
+                    scan_id,
+                    PLATFORM_NAME,
+                    versions,
+                    __org,
+                    __info_uri,
                 )
             )
 
         if not opts.SkipKics and "kics" in engines:
             futures.append(
-                asyncio.get_running_loop().create_task(
-                    get_iac_run(
-                        client,
-                        project_id,
-                        scan_id,
-                        PLATFORM_NAME,
-                        versions,
-                        __org,
-                        __info_uri,
-                    )
+                get_iac_run(
+                    client,
+                    project_id,
+                    scan_id,
+                    PLATFORM_NAME,
+                    versions,
+                    __org,
+                    __info_uri,
                 )
             )
 
         if not opts.SkipContainers and "containers" in engines:
             futures.append(
-                asyncio.get_running_loop().create_task(
-                    get_containers_run(
+                get_containers_run(
+                    client,
+                    project_id,
+                    scan_id,
+                    PLATFORM_NAME,
+                    versions,
+                    all_results_cache,
+                    __org,
+                    __info_uri,
+                )
+            )
+
+        if "microengines" in engines:
+            if (
+                not opts.SkipSecrets
+                and __2ms_results_indicator.find(scan_details)
+                .pop()
+                .value.strip()
+                .lower()
+                == "true"
+            ):
+                futures.append(
+                    get_secrets_run(
                         client,
                         project_id,
                         scan_id,
                         PLATFORM_NAME,
                         versions,
+                        all_results_cache,
                         __org,
                         __info_uri,
                     )
                 )
-            )
 
         if len(futures) > 0:
-            completed, _ = await asyncio.wait(futures)
-            results = [x.result() for x in completed]
+            results = await asyncio.gather(*futures)
         else:
             _log.warning(
                 f"No log types selected or scan {scan_id} did not execute with selected engine types."
@@ -196,7 +226,8 @@ async def get_sarif_v210_log_for_scan(
         vc_details = version_control_details_factory(scan_details)
 
         for run in results:
-            run.version_control_provenance = [vc_details]
+            if run is not None:
+                run.version_control_provenance = [vc_details]
 
         non_runs = [x for x in results if not isinstance(x, Run)]
 
@@ -211,18 +242,18 @@ async def get_sarif_v210_log_for_scan(
 
             counter = 1
             for nr in non_runs:
-                _log.debug("----- BEGIN: ERROR {counter} -----")
+                _log.debug(f"----- BEGIN: ERROR {counter} -----")
                 if isinstance(nr, Exception):
                     _log.exception(nr)
                 else:
                     _log.debug(nr)
-                _log.debug("----- END: ERROR {counter} -----")
+                _log.debug(f"----- END: ERROR {counter} -----")
                 counter += 1
 
         return SerializableSarifLog(
             runs=[x for x in results if isinstance(x, Run)],
             version="2.1.0",
-            schema_uri="https://docs.oasis-open.org/sarif/sarif/v2.1.0/cs01/schemas/sarif-external-property-file-schema-2.1.0.json",
+            schema_uri="https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
             properties={
                 "platform": PLATFORM_NAME,
                 "reportCompiler": f"{__agent__}/{__version__}",

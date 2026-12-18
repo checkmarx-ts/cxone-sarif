@@ -22,14 +22,34 @@ Review the [release notes](RELEASE_NOTES.md) for version updates.
 
 ## Installing
 
-The module can be installed manually the URL for the install `.whl` file from the Releases:
+
+### Install from PyPi
+
+The preferred method is to install `cxone-sarif` from PyPi.  
+
+The module, without the CLI, can be installed using this command:
+
+```Bash
+pip install cxone-sarif
+```
+
+Installing with the CLI can be done using this command:
+
+```Bash
+pip install cxone_sarif[cli]
+```
+
+
+### Installing the Wheel
+
+Installation can be performed from the release artifacts directly:
 
 ```Bash
 pip install https://github.com/checkmarx-ts/cxone-sarif/releases/download/X.X.X/cxone_sarif-X.X.X-py3-none-any.whl
 ```
 
-Previous versions had the CLI interface installed by default.  Going forward, installing with the `[cli]` extra is required to use the CLI interface.  This
-can be done like:
+The CLI interface is not installed by default.  Installing with the `[cli]` extra is required to use the CLI interface.  This
+can be done with the following command:
 
 ```Bash
 pip install "cxone_sarif[cli]@https://github.com/checkmarx-ts/cxone-sarif/releases/download/X.X.X/cxone_sarif-X.X.X-py3-none-any.whl"
@@ -53,80 +73,6 @@ Execute the `cxone-sarif` CLI to display the help:
 
 ```Bash
 cxone-sarif -h
-```
-
-This help documentation is displayed:
-
-```Console
-Usage: cxone-sarif [-h | --help | -v | --version] --tenant TENANT (--region REGION | (--url URL --iam-url IAMURL)) 
-                   (--api-key APIKEY | (--client OCLIENT --secret OSECRET) | --use-env-oauth | --use-env-api-key) 
-                   [--level LOGLEVEL] [--log-file LOGFILE] [--timeout TIMEOUT] [--retries RETRIES] [--proxy IP:PORT] 
-                   [--outdir OUTDIR] [--no-sast] [--no-sast-apisec] [--no-sca] [--no-kics] [--no-containers]
-                   [--with-sast-simid] [-qk] [-t THREADS] SCANIDS...
-                   
-  SCANIDS...          One or more space-separated scan ids that will each generate a file containing a SARIF log.
-
-  -h --help           Show this help.
-
-  -v --version        Show version and exit.
-
-  --tenant TENANT     The name of the tenant for use with the specified CheckmarxOne service endpoint.
-                
-  Multi-Tenant CheckmarxOne options:
-  --region REGION     The multi-tenant region where the tenant is hosted.
-                      Use one of: US,US2,EU,EU2,DEU,ANZ,India,Singapore,UAE
-
-  Single-Tenant CheckmarxOne options:
-  --url URL           The URL for the single-tenant CheckmarxOne portal.
-  --iam-url IAMURL    The URL for the single-tenant CheckmarxOne IAM endpoint.
-
-  Authorization Options:
-
-  --api-key APIKEY    The API key to be used for authentication.
-  --use-env-api-key   Retrieve the API key from the environment variable CX_APIKEY.
-
-  --client OCLIENT    The name of the OAuth client to be used for authentication.
-  --secret OSECRET    The OAuth secret associated with the OAuth client.
-  --use-env-oauth     Retrieve the OAuth credentials from the environment variables CX_OCLIENT and CX_OSECRET.
-
-  -- Additional Options --
-
-  CheckmarxOne API Options
-  --timeout TIMEOUT   The timeout, in seconds, for API operations.  [default: 60]
-
-  --retries RETRIES   The number of operation retries on failure.   [default: 3]
-
-  -k                  Ignore SSL verification failures. 
-
-  --proxy IP:PORT     A proxy server to use for communication.
-
-  
-  SARIF Log Generation Options:
-  --no-sast           Suppress static code analysis scan results.
-  --no-sast-apisec    Do not augment SAST results with API security scan results.
-
-  --no-sca            Suppress software composition analysis scan results.
-  
-  --no-kics           Suppress infrastructure as code scan results.
-  
-  --no-containers     Suppress container security scan results.
-  
-  --outdir OUTDIR     Directory where to write the SARIF log files.   [default: .]
-
-  -t THREADS          The number of concurrent scan report generations.  [default: 2]
-                      Keep at 2 when using with multi-tenant Checkmarx One for
-                      best stability.  The maximum is 8.
-
-  SAST Options:
-    --with-sast-simid   Append similarity ID to SAST result descriptions. [default: false]
-
-  Logging Output Options:
-  --level LOGLEVEL    Log level [default: INFO]
-                      Use: DEBUG, INFO, WARNING, ERROR, CRITICAL
-  
-  --log-file LOGFILE  A file where logs are written.
-
-  -q                  Do not output logs to the console.
 ```
 
 An example minimal command line when the OAuth credential environment variables are defined:
