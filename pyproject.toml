@@ -14,15 +14,13 @@ dependencies = [
     "aiofiles>=25.1.0",
     "cxone-async-api==1.1.10"
 ]
+description = "Transforms CheckmarxOne results to a standard-compliant Sarif log."
+requires-python = ">=3.10"
 
 [project.urls]
 Homepage = "https://github.com/checkmarx-ts/cxone-sarif"
 Repository = "https://github.com/checkmarx-ts/cxone-sarif"
 Documentation = "https://github.com/checkmarx-ts/cxone-sarif"
-
-
-description = "Transforms CheckmarxOne results to a standard-compliant Sarif log."
-requires-python = ">=3.10"
 
 [project.scripts]
 cxone-sarif = "cxone_sarif.__main__:cli_entry"
